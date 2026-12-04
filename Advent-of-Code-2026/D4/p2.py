@@ -2,7 +2,6 @@ with open("./input.txt", "r") as f:
     data = [x.strip() for x in f.readlines()]
     data = "".join(data)
 
-print(data)
 res = 0
 d = data
 
