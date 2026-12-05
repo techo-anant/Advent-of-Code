@@ -1,4 +1,6 @@
 from collections import deque
+import sys
+sys.setrecursionlimit(2**31 - 1)
 
 with open("./input.txt", "r") as f:
     data = f.read().split(" ")
@@ -33,7 +35,7 @@ def to_accept(num):
 q = deque()
 q.append(0)
 
-def dfs(ops):
+def bfs(ops):
     if not q:
         return
     start = q.popleft()
@@ -44,7 +46,7 @@ def dfs(ops):
                 continue
             total.add(press)
             q.append(press)
-    return dfs(ops)
+    return bfs(ops)
 
-dfs(data)
+bfs(data)
 print(sum(total))

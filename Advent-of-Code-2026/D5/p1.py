@@ -1,7 +1,6 @@
 with open("./input.txt", "r") as f:
     data = f.read().split(" ")
 
-print(data)
 def microwave(todo, curr):
 
     l = [x for x in todo]
