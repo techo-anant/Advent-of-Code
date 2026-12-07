@@ -5,7 +5,7 @@ with open("./input.txt", "r") as f:
 # with open("./check.txt", "r") as f:
     data = [x.strip().split(" ") for x in f.readlines()]
 
-cords = defaultdict(list)
+cords = {}
 
 def preprocess(data):
     d = defaultdict(set)
@@ -26,51 +26,98 @@ def preprocess(data):
 
 d = preprocess(data)
 # print(d)
-seen = set()
-def backtrack(x):
-    l = d[x]
-    # l = list(sorted(l, key=lambda k: len(k)))
-    seen.add(x)
-    # print(x, l)
-    for info in l:
-        try:
-            if len(info) == 2:
-                if info[0] not in seen and info[1] not in seen:
-                    bw1 = backtrack(info[0]) if info[0] not in cords else cords[info[0]]
-                    bw2 = backtrack(info[1]) if info[1] not in cords else cords[info[1]]
-                    if bw1 and bw2:
-                        cords[x] = [(bw1[0] + bw2[0]) //2, (bw1[1] + bw2[1]) //2]
-                        break
-            elif len(info) == 3:
-                if info[0] not in seen:
-                    relative = backtrack(info[0]) if info[0] not in cords else cords[info[0]]
-                    if relative:
-                        cords[x] = [info[1] + relative[0], info[2] + relative[1]]
-                        break
-            else:
-                if info[1] not in seen and info[3] not in seen:
-                    bw1 = backtrack(info[1]) if info[1] not in cords else cords[info[1]]
-                    bw2 = backtrack(info[3]) if info[3] not in cords else cords[info[3]]
-                    if bw1 and bw2:
-                        cords[x] = [2*bw1[0] - bw2[0], 2*bw1[1] - bw2[1]]
-                        break
-    
-        except Exception as e: # handles list index out of bound excpetion
-            print(x, e)
+# seen = set()
+# def backtrack(x, seen):
+#     if x in seen:
+#         return None
+#     l = d[x]
+#     # l = list(sorted(l, key=lambda k: len(k)))
+#     s = seen.copy()
+#     # print(x, l)
+#     s.add(x)
+#     for info in l:
+#         # try:
+#         if len(info) == 2:
+
+#             bw1 = backtrack(info[0], s) if info[0] not in cords else cords[info[0]]
+#             bw2 = backtrack(info[1], s) if info[1] not in cords else cords[info[1]]
+#             if bw1 and bw2:
+#                 cords[x] = [(bw1[0] + bw2[0]) //2, (bw1[1] + bw2[1]) //2]
+#                 break
+
+#         elif len(info) == 3:
+
+#             relative = backtrack(info[0], s) if info[0] not in cords else cords[info[0]]
+#             if relative:
+#                 cords[x] = [info[1] + relative[0], info[2] + relative[1]]
+#                 break
+
+#         else:
+
+#             bw1 = backtrack(info[1], s) if info[1] not in cords else cords[info[1]]
+#             bw2 = backtrack(info[3], s) if info[3] not in cords else cords[info[3]]
+#             if bw1 and bw2:
+#                 cords[x] = [2*bw1[0] - bw2[0], 2*bw1[1] - bw2[1]]
+#                 break
+
+#         # except Exception as e: # handles list index out of bound excpetion
+#         #     print(x, e)
+#         #     continue
+
+#     if x not in cords:
+#         # print("unable to find", x, "checked", l)
+#         return None
+#     else:
+#         return cords[x]
+
+# target = "SHOVEL"
+target = "X"
+
+while True:
+    c = cords.copy()
+    for node in d.keys():
+        if node in cords:
             continue
 
-    seen.discard(x)
-    if x not in cords:
-        # print("unable to find", x, "checked", l)
-        return None
-    else:
-        return cords[x]
+        l = d[node]
+        for info in l:
+            if len(info) == 2:
+                a, b = info
+                if a not in cords or b not in cords:
+                    continue
+                bw1, bw2 = cords[a], cords[b]
+                if bw1 and bw2:
+                    cords[node] = [(bw1[0] + bw2[0]) //2, (bw1[1] + bw2[1]) //2]
+                break
+            elif len(info) == 3:
+                a = info[0]
+                if a not in cords:
+                    continue
+                relative = cords[a]
+                if relative:
+                    cords[node] = [info[1] + relative[0], info[2] + relative[1]]
+                    break
+            else:
+                a, b = info[1], info[3]
+                if a not in cords or b not in cords:
+                    continue
+                bw1, bw2 = cords[a], cords[b]
+                if bw1 and bw2:
+                    cords[node] = [2*bw1[0] - bw2[0], 2*bw1[1] - bw2[1]]
+                    break
 
-# print(d["SHOVEL"])
-res = backtrack("SHOVEL")
-print(f"part 1: {res[0]},{res[1]}")
+    if cords == c:
+        break
 
 
-p2 = backtrack("X")
-if p2:
-    print(f"part 2: {p2[0]},{p2[1]}")
+# # print(d["SHOVEL"])
+# res = backtrack("SHOVEL", set())
+# print(f"part 1: {res[0]},{res[1]}")
+
+
+# p2 = backtrack("X", set())
+# if p2:
+#     print(f"part 2: {p2[0]},{p2[1]}")
+print(cords)
+
+print(cords[target])
